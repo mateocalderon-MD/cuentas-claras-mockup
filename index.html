@@ -1,0 +1,1604 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cuentas Claras</title>
+<style>
+  /* SISTEMA DE DISEÑO APPLE */
+  :root {
+    --bg: #f2f2f7;
+    --surface: #ffffff;
+    --ink: #000000;
+    --ink-2: #3c3c43;
+    --ink-3: #8e8e93;
+    --hairline: rgba(60, 60, 67, 0.12);
+    --blue: #007aff;
+    --blue-soft: #e9f2ff;
+    --green: #34c759;
+    --green-soft: #e3f7e8;
+    --orange: #ff9500;
+    --orange-soft: #fff3e0;
+    --red: #ff3b30;
+    --red-soft: #ffe8e7;
+    --shadow-rest: 0 1px 3px rgba(0,0,0,0.04);
+    --shadow-elev: 0 8px 24px rgba(0,0,0,0.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  [hidden] { display: none !important; }
+  
+  /* ── Fix iOS Safari: garantizar que todo lo clickeable funcione en iPhone ──
+     Sin esto, los <div> con onclick no responden al toque en iOS,
+     y los botones tienen highlight gris feo al tocarlos. */
+  button, [role="button"], [onclick], a, .list-item, .sublink, .pick-btn,
+  .pill-btn, .method-btn, .ct-btn, .um-item, .contact-btn, .action-btn,
+  .onboarding-banner, .import-card, .export-card, .circle-btn, .chip,
+  .wizard-back, .wizard-next, .expand-link {
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  
+  /* iOS necesita que los inputs no tengan zoom automático al tocar */
+  input, select, textarea {
+    font-size: 16px; /* iOS no hace zoom si el font-size >= 16px */
+  }
+  html, body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
+    font-size: 17px;
+    line-height: 1.4;
+    -webkit-font-smoothing: antialiased;
+    letter-spacing: -0.01em;
+    overflow-x: hidden;
+  }
+
+  .app { max-width: 560px; margin: 0 auto; padding: 16px 16px 60px; min-height: 100vh; position: relative; }
+
+  /* TOPBAR */
+  .topbar { display: flex; align-items: center; justify-content: space-between; padding: 8px 4px 24px; }
+  .brand { display: flex; align-items: center; gap: 8px; background: none; border: none; cursor: pointer; padding: 4px; margin: -4px; font-family: inherit; color: var(--ink); font-size: 17px; font-weight: 600; letter-spacing: -0.01em; }
+  .brand-mark { width: 32px; height: 32px; border-radius: 8px; background: var(--ink); color: var(--surface); display: grid; place-items: center; }
+  .brand-mark svg { width: 22px; height: 22px; }
+  .topbar-right { display: flex; align-items: center; gap: 8px; }
+  .tutorial-btn { width: 32px; height: 32px; border-radius: 50%; background: var(--surface); border: none; cursor: pointer; display: grid; place-items: center; color: var(--ink-3); box-shadow: var(--shadow-rest); }
+  .tutorial-btn:hover { color: var(--ink); }
+  .tutorial-btn svg { width: 16px; height: 16px; }
+  .avatar { width: 32px; height: 32px; border-radius: 50%; background: #aeaeb2; display: grid; place-items: center; font-size: 12px; font-weight: 600; color: var(--surface); }
+  .avatar-btn { border: none; cursor: pointer; font-family: inherit; }
+  .avatar-wrap { position: relative; }
+  .user-menu {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 8px);
+    background: var(--surface);
+    border-radius: 12px;
+    padding: 4px;
+    box-shadow: var(--shadow-elev);
+    min-width: 180px;
+    z-index: 100;
+    animation: menuIn 0.15s ease-out;
+  }
+  @keyframes menuIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+  .um-item {
+    width: 100%;
+    background: none;
+    border: none;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 14px;
+    color: var(--ink);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-align: left;
+  }
+  .um-item:hover { background: var(--bg); }
+  .um-item svg { width: 16px; height: 16px; color: var(--ink-2); }
+  .um-item.um-danger { color: var(--red); }
+  .um-item.um-danger svg { color: var(--red); }
+
+  /* GREETING */
+  .greeting { margin-bottom: 16px; padding: 0 4px; }
+  .greeting h1 { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; }
+  .greeting p { margin-top: 4px; color: var(--ink-3); font-size: 15px; }
+
+  /* HERO */
+  .hero { background: var(--ink); color: var(--surface); border-radius: 20px; padding: 24px; margin-bottom: 8px; box-shadow: var(--shadow-rest); border: none; width: 100%; text-align: left; cursor: pointer; font-family: inherit; transition: transform 0.1s; }
+  .hero:active { transform: scale(0.99); }
+  .hero-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .hero-label { font-size: 15px; color: rgba(255,255,255,0.6); font-weight: 500; }
+  .hero-currency { display: flex; background: rgba(255,255,255,0.12); border-radius: 999px; padding: 2px; }
+  .hero-currency button { background: transparent; border: none; padding: 4px 12px; border-radius: 999px; font-family: inherit; font-size: 13px; font-weight: 600; color: rgba(255,255,255,0.55); cursor: pointer; transition: background 0.15s, color 0.15s; }
+  .hero-currency button.active { background: var(--surface); color: var(--ink); }
+  .hero-number { font-size: 44px; font-weight: 700; letter-spacing: -0.025em; line-height: 1; }
+  .hero-number .sym { font-size: 0.55em; font-weight: 500; color: rgba(255,255,255,0.5); margin-right: 4px; vertical-align: 0.18em; }
+  .hero-progress { margin-top: 16px; height: 4px; background: rgba(255,255,255,0.15); border-radius: 999px; overflow: visible; position: relative; }
+  .hero-progress > span:first-child { display: block; height: 100%; background: var(--green); border-radius: 999px; }
+  .hero-progress .target-mark { position: absolute; top: -2px; bottom: -2px; width: 2px; background: rgba(255,255,255,0.4); border-radius: 1px; }
+  .hero-sub { margin-top: 8px; font-size: 13px; color: rgba(255,255,255,0.65); }
+
+  /* SECONDARY STAT */
+  .secondary-stat { background: var(--surface); border-radius: 16px; padding: 16px 20px; margin-bottom: 16px; box-shadow: var(--shadow-rest); }
+  .secondary-stat .label { font-size: 13px; color: var(--ink-3); display: block; }
+  .secondary-stat .value { font-size: 22px; font-weight: 600; letter-spacing: -0.015em; display: block; margin-top: 2px; }
+
+  /* QUICK ACTIONS */
+  .quick-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
+  .qa-btn { background: var(--surface); border: none; border-radius: 16px; padding: 16px 8px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 8px; font-family: inherit; color: var(--ink); box-shadow: var(--shadow-rest); transition: transform 0.1s; }
+  .qa-btn:active { transform: scale(0.97); }
+  .qa-icon { width: 48px; height: 48px; border-radius: 50%; background: #e5e5ea; display: grid; place-items: center; color: var(--ink); }
+  .qa-icon svg { width: 22px; height: 22px; stroke-width: 2; }
+  .qa-btn.primary .qa-icon { background: var(--ink); color: var(--surface); }
+  .qa-label { font-size: 13px; font-weight: 600; letter-spacing: -0.01em; }
+
+  /* CARDS Y LISTAS */
+  .card { background: var(--surface); border-radius: 16px; padding: 16px 20px; margin-bottom: 16px; box-shadow: var(--shadow-rest); }
+  .card-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .card-head h2 { font-size: 17px; font-weight: 600; letter-spacing: -0.01em; }
+
+  .list-item { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 0.5px solid var(--hairline); cursor: pointer; }
+  .list-item:last-child { border-bottom: none; padding-bottom: 0; }
+  .list-item:first-child { padding-top: 0; }
+  .li-avatar { width: 40px; height: 40px; border-radius: 50%; background: #e5e5ea; display: grid; place-items: center; flex-shrink: 0; font-size: 14px; font-weight: 600; color: var(--ink-2); }
+  .li-avatar.red { background: var(--red-soft); color: var(--red); }
+  .li-avatar.orange { background: var(--orange-soft); color: var(--orange); }
+  .li-avatar.green { background: var(--green-soft); color: var(--green); }
+  .li-body { flex: 1; min-width: 0; }
+  .li-name { font-size: 17px; font-weight: 500; line-height: 1.3; }
+  .li-sub { font-size: 13px; color: var(--ink-3); margin-top: 2px; }
+  .li-amt { font-size: 17px; font-weight: 600; letter-spacing: -0.01em; flex-shrink: 0; }
+  .li-amt .when { display: block; font-size: 13px; color: var(--ink-3); font-weight: 400; margin-top: 2px; }
+  .li-arrow { color: var(--ink-3); flex-shrink: 0; }
+  .li-arrow svg { width: 14px; height: 14px; stroke-width: 2; }
+
+  /* Banner onboarding del home (¿Ya prestaste antes?) */
+  .excel-link-wrap { margin-top: 16px; }
+  .onboarding-banner { width: 100%; background: var(--blue-soft); border: none; border-radius: 16px; padding: 16px 20px; cursor: pointer; display: flex; align-items: center; gap: 12px; font-family: inherit; color: var(--ink); text-align: left; transition: transform 0.1s; }
+  .onboarding-banner:active { transform: scale(0.99); }
+  .ob-banner-icon { width: 36px; height: 36px; border-radius: 10px; background: var(--surface); color: var(--blue); display: grid; place-items: center; flex-shrink: 0; }
+  .ob-banner-icon svg { width: 18px; height: 18px; stroke-width: 2; }
+  .ob-banner-body { flex: 1; }
+  .ob-banner-title { font-size: 15px; font-weight: 600; color: var(--ink); }
+  .ob-banner-desc { font-size: 13px; color: var(--ink-2); margin-top: 2px; line-height: 1.4; }
+  .ob-banner-arrow { width: 14px; height: 14px; color: var(--blue); stroke-width: 2; }
+
+  /* BACK Y PAGE HEAD */
+  .back { display: inline-flex; align-items: center; gap: 4px; color: var(--blue); font-size: 17px; cursor: pointer; padding: 8px 4px; margin-bottom: 8px; background: none; border: none; font-family: inherit; }
+  .back svg { width: 16px; height: 16px; stroke-width: 2.5; }
+  .page-head { padding: 0 4px 24px; }
+  .page-head h1 { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; }
+  .page-head p { margin-top: 4px; font-size: 15px; color: var(--ink-3); }
+
+  /* PERSONA */
+  .person-head { padding: 0 4px 24px; }
+  .person-head h1 { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; }
+  .person-head .dni { margin-top: 4px; font-size: 15px; color: var(--ink-3); }
+  .contact-row { margin-top: 16px; display: flex; gap: 8px; }
+  .contact-btn { flex: 1; padding: 12px 16px; border-radius: 12px; background: var(--surface); color: var(--ink); text-decoration: none; font-size: 15px; font-weight: 500; display: inline-flex; align-items: center; justify-content: center; gap: 6px; box-shadow: var(--shadow-rest); border: none; cursor: pointer; font-family: inherit; }
+  .contact-btn svg { width: 16px; height: 16px; stroke-width: 2; }
+  .contact-btn.green { background: #25d366; color: white; }
+
+  /* HERO COMPACTO (ficha persona) */
+  .hero-compact { background: var(--ink); color: var(--surface); border-radius: 16px; padding: 20px 24px; margin-bottom: 16px; box-shadow: var(--shadow-rest); }
+  .hero-compact .label { font-size: 13px; color: rgba(255,255,255,0.6); }
+  .hero-compact .number { margin-top: 4px; font-size: 32px; font-weight: 700; letter-spacing: -0.02em; }
+  .hero-compact .number .sym { font-size: 0.6em; color: rgba(255,255,255,0.5); font-weight: 500; margin-right: 4px; vertical-align: 0.15em; }
+  .hero-compact .sub { margin-top: 8px; font-size: 13px; color: rgba(255,255,255,0.65); }
+
+  /* SUBLINK */
+  .sublink { background: var(--surface); border-radius: 16px; padding: 16px 20px; margin-bottom: 8px; box-shadow: var(--shadow-rest); border: none; width: 100%; text-align: left; cursor: pointer; font-family: inherit; color: var(--ink); display: flex; align-items: center; gap: 12px; transition: transform 0.1s; }
+  .sublink:active { transform: scale(0.99); }
+  .sublink-icon { width: 32px; height: 32px; border-radius: 8px; background: #e5e5ea; display: grid; place-items: center; color: var(--ink-2); flex-shrink: 0; }
+  .sublink-icon svg { width: 16px; height: 16px; stroke-width: 2; }
+  .sublink-icon.warning { background: var(--red-soft); color: var(--red); }
+  .sublink-warning { background: var(--red-soft); }
+  .sublink-warning .sublink-icon.warning { background: var(--surface); }
+  .sublink-body { flex: 1; }
+  .sublink-title { font-size: 17px; font-weight: 500; }
+  .sublink-sub { font-size: 13px; color: var(--ink-3); margin-top: 2px; }
+  .sublink-sub.warning { color: var(--red); }
+  .sublink svg.arrow { width: 14px; height: 14px; color: var(--ink-3); stroke-width: 2; }
+
+  /* LOAN */
+  .loan { background: var(--surface); border-radius: 16px; padding: 20px; margin-bottom: 8px; box-shadow: var(--shadow-rest); }
+  .loan.warn { border-left: 3px solid var(--red); }
+  .loan-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 12px; }
+  .loan-title { font-size: 17px; font-weight: 600; letter-spacing: -0.01em; }
+  .loan-sub { font-size: 13px; color: var(--ink-3); margin-top: 2px; }
+  .loan-status { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; flex-shrink: 0; }
+  .loan-status.red { background: var(--red-soft); color: var(--red); }
+  .loan-status.green { background: var(--green-soft); color: var(--green); }
+  .loan-rows { display: grid; gap: 8px; padding: 12px 0; border-top: 0.5px solid var(--hairline); border-bottom: 0.5px solid var(--hairline); margin-bottom: 12px; }
+  .loan-row { display: flex; justify-content: space-between; align-items: center; font-size: 15px; }
+  .loan-row .label { color: var(--ink-2); }
+  .loan-row .value { font-weight: 600; }
+  .loan-row .value.red { color: var(--red); }
+  .loan-row .value.muted { color: var(--ink-3); font-weight: 400; }
+  .loan-cta { width: 100%; padding: 12px; background: var(--ink); color: var(--surface); border: none; border-radius: 12px; font-size: 15px; font-weight: 600; font-family: inherit; cursor: pointer; }
+
+  /* WIZARD */
+  .wizard-progress { display: flex; gap: 4px; padding: 0 4px 24px; }
+  .wp-step { flex: 1; height: 3px; background: #e5e5ea; border-radius: 999px; transition: background 0.2s; }
+  .wp-step.active { background: var(--ink); }
+  .wizard-step { animation: slideIn 0.25s ease-out; }
+  @keyframes slideIn { from { opacity: 0; transform: translateX(8px); } to { opacity: 1; transform: translateX(0); } }
+  .wizard-q { padding: 0 4px 24px; font-size: 28px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.2; }
+  .context-badge { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; background: var(--blue-soft); color: var(--blue); border-radius: 999px; font-size: 12px; font-weight: 600; margin-bottom: 12px; }
+  .context-badge svg { width: 12px; height: 12px; }
+  .wizard-foot { display: flex; gap: 8px; margin-top: 24px; }
+  .wizard-back { flex: 1; padding: 14px; background: #e5e5ea; color: var(--ink); border: none; border-radius: 12px; font-family: inherit; font-size: 15px; font-weight: 500; cursor: pointer; }
+  .wizard-next { flex: 2; padding: 14px; background: var(--ink); color: var(--surface); border: none; border-radius: 12px; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+
+  /* AMOUNT INPUT */
+  .amount-input-wrap { position: relative; margin-bottom: 16px; }
+  .amount-input-wrap .sym-prefix { position: absolute; left: 24px; top: 50%; transform: translateY(-50%); font-size: 20px; font-weight: 600; color: var(--ink-3); pointer-events: none; }
+  .amount-input-wrap input { width: 100%; padding: 24px; padding-left: 64px; border: none; background: var(--surface); border-radius: 16px; font-family: inherit; font-size: 36px; font-weight: 700; letter-spacing: -0.02em; color: var(--ink); outline: none; text-align: center; box-shadow: var(--shadow-rest); }
+
+  .quota-info { background: var(--surface); border-radius: 12px; padding: 12px 16px; margin-bottom: 8px; box-shadow: var(--shadow-rest); }
+  .quota-info .row { display: flex; justify-content: space-between; font-size: 13px; color: var(--ink-2); padding: 2px 0; }
+  .quota-info .row strong { color: var(--ink); font-weight: 600; }
+  .quota-info .row.ok { color: var(--green); font-weight: 500; margin-top: 4px; }
+
+  /* METHOD GRID */
+  .method-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .method-btn { background: var(--surface); border: 2px solid transparent; border-radius: 12px; padding: 16px 12px; font-family: inherit; font-size: 15px; font-weight: 500; color: var(--ink); cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 8px; box-shadow: var(--shadow-rest); }
+  .method-btn .ico { width: 32px; height: 32px; border-radius: 8px; background: #e5e5ea; display: grid; place-items: center; color: var(--ink-2); }
+  .method-btn .ico svg { width: 16px; height: 16px; stroke-width: 2; }
+  .method-btn.selected { border-color: var(--ink); }
+  .method-btn.selected .ico { background: var(--ink); color: var(--surface); }
+  .more-methods { width: 100%; background: transparent; border: none; padding: 12px; margin-top: 8px; font-family: inherit; font-size: 13px; font-weight: 500; color: var(--blue); cursor: pointer; }
+
+  /* DATE INPUT */
+  .date-input-wrap { position: relative; cursor: pointer; }
+  .date-input-wrap input { width: 100%; padding: 16px 48px 16px 20px; border: none; background: var(--surface); border-radius: 12px; font-family: inherit; font-size: 17px; color: var(--ink); outline: none; box-shadow: var(--shadow-rest); cursor: pointer; }
+  .date-icon { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); color: var(--ink-3); pointer-events: none; }
+  .date-icon svg { width: 18px; height: 18px; stroke-width: 2; }
+
+  /* CALENDAR */
+  .calendar { margin-top: 8px; background: var(--surface); border-radius: 16px; padding: 16px; box-shadow: var(--shadow-rest); }
+  .calendar-head { display: flex; align-items: center; justify-content: space-between; padding: 0 8px 12px; }
+  .cal-month { font-size: 15px; font-weight: 600; }
+  .cal-nav { width: 32px; height: 32px; border-radius: 8px; background: #e5e5ea; border: none; cursor: pointer; display: grid; place-items: center; color: var(--ink-2); }
+  .cal-nav svg { width: 14px; height: 14px; stroke-width: 2.5; }
+  .cal-weekdays { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+  .cal-weekdays span { text-align: center; font-size: 11px; color: var(--ink-3); font-weight: 500; padding: 6px 0; }
+  .cal-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+  .cal-day { aspect-ratio: 1; background: transparent; border: none; border-radius: 8px; font-family: inherit; font-size: 14px; font-weight: 500; color: var(--ink); cursor: pointer; display: grid; place-items: center; }
+  .cal-day:hover:not(.blank) { background: #e5e5ea; }
+  .cal-day.weekend { color: var(--ink-3); }
+  .cal-day.blank { cursor: default; }
+  .cal-day.selected { background: var(--ink); color: var(--surface); }
+
+  /* SUCCESS */
+  .success-screen { text-align: center; padding: 32px 16px 24px; }
+  .success-check { width: 72px; height: 72px; border-radius: 50%; background: var(--green-soft); color: var(--green); display: grid; place-items: center; margin: 0 auto 16px; }
+  .success-check svg { width: 36px; height: 36px; stroke-width: 3; }
+  .success-title { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; }
+  .success-sub { margin-top: 4px; font-size: 15px; color: var(--ink-3); }
+
+  .receipt-card { background: var(--surface); border-radius: 16px; padding: 20px; margin-bottom: 8px; box-shadow: var(--shadow-rest); }
+  .receipt-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 0.5px solid var(--hairline); font-size: 15px; }
+  .receipt-row:last-child { border-bottom: none; }
+  .receipt-row.total { padding-top: 12px; margin-top: 4px; border-top: 1px solid var(--ink); border-bottom: none; }
+  .receipt-label { color: var(--ink-3); }
+  .receipt-value { font-weight: 500; }
+  .receipt-value-big { font-size: 22px; font-weight: 700; letter-spacing: -0.015em; }
+
+  .actions-stack { display: grid; gap: 8px; margin-top: 8px; }
+  .action-btn { background: var(--surface); border: none; border-radius: 16px; padding: 16px 20px; cursor: pointer; box-shadow: var(--shadow-rest); display: flex; align-items: center; gap: 12px; font-family: inherit; color: var(--ink); text-align: left; text-decoration: none; }
+  .action-btn .ico { width: 36px; height: 36px; border-radius: 10px; background: #e5e5ea; display: grid; place-items: center; flex-shrink: 0; }
+  .action-btn .ico svg { width: 18px; height: 18px; stroke-width: 2; }
+  .action-btn .text { flex: 1; }
+  .action-btn .title { font-size: 15px; font-weight: 600; }
+  .action-btn .desc { font-size: 13px; color: var(--ink-3); margin-top: 2px; }
+  .action-btn.whatsapp { background: #25d366; color: white; }
+  .action-btn.whatsapp .ico { background: rgba(255,255,255,0.18); color: white; }
+  .action-btn.whatsapp .desc { color: rgba(255,255,255,0.85); }
+
+  /* SEARCH */
+  .search-box { position: relative; margin-bottom: 16px; }
+  .search-box input { width: 100%; padding: 12px 16px 12px 40px; background: var(--surface); border: none; border-radius: 12px; font-family: inherit; font-size: 17px; color: var(--ink); outline: none; box-shadow: var(--shadow-rest); }
+  .search-box svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: var(--ink-3); stroke-width: 2; }
+  .filter-tabs { display: flex; gap: 6px; margin-bottom: 16px; overflow-x: auto; padding: 2px; scrollbar-width: none; }
+  .filter-tabs::-webkit-scrollbar { display: none; }
+  .filter-tab { background: var(--surface); border: none; border-radius: 999px; padding: 8px 16px; font-family: inherit; font-size: 13px; font-weight: 500; color: var(--ink-2); cursor: pointer; white-space: nowrap; box-shadow: var(--shadow-rest); }
+  .filter-tab.active { background: var(--ink); color: var(--surface); }
+
+  /* PRESTAR FORM */
+  .field { margin-bottom: 16px; }
+  .field label { display: block; font-size: 13px; color: var(--ink-2); font-weight: 500; margin-bottom: 8px; padding-left: 4px; }
+  .field .help { margin-top: 4px; padding-left: 4px; font-size: 13px; color: var(--ink-3); }
+  .field input[type="text"], .field input[type="number"], .field select, .field textarea { width: 100%; padding: 14px 16px; border: none; background: var(--surface); border-radius: 12px; font-family: inherit; font-size: 17px; color: var(--ink); outline: none; box-shadow: var(--shadow-rest); -webkit-appearance: none; appearance: none; }
+  .field select { background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%238e8e93' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 16px center; padding-right: 40px; }
+  .field textarea { resize: none; line-height: 1.5; }
+  .currency-toggle-form { display: flex; background: #e5e5ea; border-radius: 999px; padding: 2px; margin-bottom: 8px; }
+  
+  /* Pills de selección (destino del préstamo) */
+  .pills-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .pill-btn { padding: 10px 16px; background: var(--surface); border: 1.5px solid transparent; border-radius: 999px; font-family: inherit; font-size: 14px; font-weight: 500; color: var(--ink); cursor: pointer; transition: all 0.15s ease; box-shadow: var(--shadow-rest); }
+  .pill-btn:hover { background: var(--surface-2); }
+  .pill-btn.active { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+  
+  /* Sub-section label dentro de un paso */
+  .substep-label { font-size: 14px; color: var(--ink-2); font-weight: 500; margin-top: 24px; margin-bottom: 8px; padding: 0 4px; }
+  
+  /* Link expandible para garantía */
+  .expand-link { display: flex; align-items: center; justify-content: space-between; width: 100%; margin-top: 24px; padding: 14px 16px; background: var(--surface); border: none; border-radius: 12px; font-family: inherit; font-size: 14px; color: var(--ink-2); cursor: pointer; box-shadow: var(--shadow-rest); }
+  .expand-link svg { width: 16px; height: 16px; transition: transform 0.2s ease; }
+  .expand-link.open svg { transform: rotate(180deg); }
+  .expand-link .expand-value { color: var(--ink); font-weight: 500; }
+  .expand-content { margin-top: 12px; padding: 16px; background: var(--surface); border-radius: 12px; box-shadow: var(--shadow-rest); }
+  .expand-content[hidden] { display: none; }
+  .ct-btn { flex: 1; background: transparent; border: none; padding: 8px; border-radius: 999px; font-family: inherit; font-size: 13px; font-weight: 600; color: var(--ink-3); cursor: pointer; }
+  .ct-btn.active { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-rest); }
+
+  .pick-options { display: grid; gap: 8px; }
+  .pick-btn { background: var(--surface); border: none; border-radius: 12px; padding: 16px; cursor: pointer; display: flex; align-items: center; gap: 12px; font-family: inherit; color: var(--ink); text-align: left; box-shadow: var(--shadow-rest); }
+  .pick-btn .pick-ico { width: 36px; height: 36px; border-radius: 10px; background: #e5e5ea; display: grid; place-items: center; color: var(--ink-2); flex-shrink: 0; }
+  .pick-btn .pick-ico svg { width: 18px; height: 18px; stroke-width: 2; }
+  .pick-btn .pick-text { flex: 1; }
+  .pick-btn .pick-title { font-size: 15px; font-weight: 600; }
+  .pick-btn .pick-desc { font-size: 13px; color: var(--ink-3); margin-top: 2px; }
+
+  .submit-bar { margin-top: 24px; }
+  .submit-bar button { width: 100%; padding: 16px; background: var(--ink); color: var(--surface); border: none; border-radius: 12px; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+
+  .toggle-more { width: 100%; background: transparent; border: 1px dashed var(--hairline); border-radius: 12px; padding: 14px; font-family: inherit; font-size: 13px; font-weight: 500; color: var(--ink-2); cursor: pointer; margin-top: 16px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .toggle-more svg { width: 14px; height: 14px; stroke-width: 2; transition: transform 0.2s; }
+  .toggle-more.open svg { transform: rotate(180deg); }
+  .advanced { margin-top: 16px; }
+
+  /* ONBOARDING */
+  .onboarding-card { background: var(--surface); border-radius: 16px; padding: 32px 24px; text-align: center; box-shadow: var(--shadow-rest); margin-bottom: 8px; }
+  .ob-illustration { width: 56px; height: 56px; border-radius: 16px; background: #e5e5ea; color: var(--ink-2); display: grid; place-items: center; margin: 0 auto 16px; }
+  .ob-illustration svg { width: 28px; height: 28px; stroke-width: 1.5; }
+  .ob-title { font-size: 22px; font-weight: 600; letter-spacing: -0.015em; margin-bottom: 8px; }
+  .ob-desc { font-size: 15px; color: var(--ink-3); line-height: 1.5; }
+  .ob-progress { background: var(--surface); border-radius: 12px; padding: 12px 16px; margin-bottom: 8px; box-shadow: var(--shadow-rest); display: flex; justify-content: space-between; font-size: 13px; color: var(--ink-2); }
+  .ob-progress strong { color: var(--ink); font-weight: 700; font-size: 17px; margin-right: 4px; }
+  .ob-progress .hint { color: var(--ink-3); }
+  .ob-cta { width: 100%; padding: 16px; background: var(--ink); color: var(--surface); border: none; border-radius: 12px; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 16px; }
+  .ob-cta svg { width: 16px; height: 16px; stroke-width: 2.5; }
+  .ob-tip { background: var(--blue-soft); border-radius: 12px; padding: 12px 16px; display: flex; gap: 12px; font-size: 13px; line-height: 1.5; }
+  .ob-tip svg { width: 20px; height: 20px; color: var(--blue); flex-shrink: 0; stroke-width: 2; }
+
+  /* REPORTES */
+  .report-card { background: var(--surface); border-radius: 16px; padding: 20px; margin-bottom: 8px; box-shadow: var(--shadow-rest); }
+  .report-head { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 12px; }
+  .report-icon { width: 36px; height: 36px; border-radius: 10px; background: #e5e5ea; display: grid; place-items: center; flex-shrink: 0; color: var(--ink-2); }
+  .report-icon svg { width: 18px; height: 18px; stroke-width: 2; }
+  .report-info { flex: 1; padding-top: 2px; }
+  .report-title { font-size: 15px; font-weight: 600; }
+  .report-desc { font-size: 13px; color: var(--ink-3); margin-top: 2px; line-height: 1.4; }
+  .report-btn { width: 100%; padding: 12px; background: var(--ink); color: var(--surface); border: none; border-radius: 12px; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; }
+  .report-btn svg { width: 14px; height: 14px; stroke-width: 2; }
+  .import-card { width: 100%; background: var(--ink); color: var(--surface); border: none; border-radius: 16px; padding: 20px; margin-bottom: 16px; cursor: pointer; display: flex; align-items: center; gap: 12px; box-shadow: var(--shadow-rest); font-family: inherit; text-align: left; }
+  .import-icon { width: 36px; height: 36px; border-radius: 10px; background: rgba(255,255,255,0.12); display: grid; place-items: center; flex-shrink: 0; }
+  .import-icon svg { width: 18px; height: 18px; stroke-width: 2; }
+  .import-body { flex: 1; }
+  .import-title { font-size: 15px; font-weight: 600; }
+  .import-desc { font-size: 13px; color: rgba(255,255,255,0.65); margin-top: 2px; }
+  .import-arrow { width: 14px; height: 14px; color: rgba(255,255,255,0.55); stroke-width: 2; }
+
+  /* Tarjeta blanca de exportar (paralela a la negra de importar) */
+  .export-card { width: 100%; background: var(--surface); color: var(--ink); border: none; border-radius: 16px; padding: 20px; margin-bottom: 8px; cursor: pointer; display: flex; align-items: center; gap: 12px; box-shadow: var(--shadow-rest); font-family: inherit; text-align: left; }
+  .export-icon { width: 36px; height: 36px; border-radius: 10px; background: var(--green-soft); color: var(--green); display: grid; place-items: center; flex-shrink: 0; }
+  .export-icon svg { width: 18px; height: 18px; stroke-width: 2; }
+  .export-body { flex: 1; }
+  .export-title { font-size: 15px; font-weight: 600; }
+  .export-desc { font-size: 13px; color: var(--ink-3); margin-top: 2px; }
+  .export-arrow { width: 14px; height: 14px; color: var(--ink-3); stroke-width: 2; }
+
+  /* Opciones de exportar (radio list) */
+  .export-options { display: grid; gap: 8px; margin-bottom: 8px; }
+  .export-option { background: var(--surface); border-radius: 12px; padding: 16px 20px; cursor: pointer; display: flex; align-items: center; gap: 16px; box-shadow: var(--shadow-rest); border: 2px solid transparent; transition: border-color 0.15s; }
+  .export-option input[type="radio"] { display: none; }
+  .export-option.selected { border-color: var(--ink); }
+  .eo-body { flex: 1; }
+  .eo-title { font-size: 17px; font-weight: 500; }
+  .eo-desc { font-size: 13px; color: var(--ink-3); margin-top: 2px; line-height: 1.4; }
+  .eo-radio { width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--ink-3); flex-shrink: 0; position: relative; transition: border-color 0.15s; }
+  .export-option.selected .eo-radio { border-color: var(--ink); border-width: 2px; }
+  .export-option.selected .eo-radio::after { content: ''; position: absolute; inset: 3px; background: var(--ink); border-radius: 50%; }
+
+  /* TRANSITIONS PAGE */
+  main { animation: pageEnter 0.25s ease-out; }
+  @keyframes pageEnter { from { opacity: 0; transform: translateX(8px); } to { opacity: 1; transform: translateX(0); } }
+
+  /* TUTORIAL */
+  .tutorial-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.65); z-index: 1000; pointer-events: auto; animation: fadeIn 0.3s ease-out; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  .tutorial-spotlight { position: absolute; border-radius: 24px; box-shadow: 0 0 0 9999px rgba(0,0,0,0.65); transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1); pointer-events: none; z-index: 1001; }
+  .tutorial-card { position: absolute; background: var(--surface); border-radius: 16px; padding: 20px 24px; box-shadow: var(--shadow-elev); max-width: 320px; width: calc(100% - 32px); z-index: 1002; animation: cardIn 0.3s ease-out; }
+  @keyframes cardIn { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
+  .tutorial-card .tut-step { font-size: 11px; color: var(--ink-3); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
+  .tutorial-card h3 { font-size: 17px; font-weight: 600; letter-spacing: -0.01em; margin-bottom: 6px; }
+  .tutorial-card p { font-size: 14px; color: var(--ink-2); line-height: 1.45; margin-bottom: 16px; }
+  .tutorial-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .tut-skip { background: none; border: none; color: var(--ink-3); font-family: inherit; font-size: 13px; cursor: pointer; padding: 4px; }
+  .tut-skip:hover { color: var(--ink-2); }
+  .tut-next { background: var(--ink); color: var(--surface); border: none; padding: 8px 18px; border-radius: 999px; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+
+  .tutorial-modal { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: var(--surface); border-radius: 20px; padding: 32px 28px; box-shadow: var(--shadow-elev); max-width: 340px; width: calc(100% - 32px); z-index: 1002; text-align: center; animation: modalIn 0.35s cubic-bezier(0.25, 0.8, 0.25, 1); }
+  @keyframes modalIn { from { opacity: 0; transform: translate(-50%, -45%) scale(0.95); } to { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
+  .tutorial-modal .icon { width: 56px; height: 56px; border-radius: 16px; background: var(--ink); color: var(--surface); display: grid; place-items: center; margin: 0 auto 16px; }
+  .tutorial-modal .icon svg { width: 28px; height: 28px; stroke-width: 2; }
+  .tutorial-modal h2 { font-size: 22px; font-weight: 700; letter-spacing: -0.015em; margin-bottom: 8px; }
+  .tutorial-modal p { font-size: 15px; color: var(--ink-2); line-height: 1.5; margin-bottom: 20px; }
+  .tutorial-modal button.primary { width: 100%; background: var(--ink); color: var(--surface); border: none; padding: 14px; border-radius: 12px; font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer; margin-bottom: 8px; }
+  .tutorial-modal button.secondary { background: none; border: none; color: var(--ink-3); font-family: inherit; font-size: 14px; cursor: pointer; padding: 8px; }
+
+  .footer { margin-top: 48px; text-align: center; font-size: 12px; color: var(--ink-3); padding: 16px 0; }
+
+  @media (min-width: 700px) { .app { padding: 24px 24px 60px; } }
+  @media (max-width: 380px) {
+    .greeting h1, .page-head h1, .person-head h1 { font-size: 24px; }
+    .hero-number { font-size: 36px; }
+    .amount-input-wrap input { font-size: 28px; padding: 20px; padding-left: 56px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <header class="topbar">
+    <button class="brand" onclick="show('home')">
+      <div class="brand-mark">
+        <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M 22 8 A 8 8 0 1 0 22 24" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <span>Cuentas Claras</span>
+    </button>
+    <div class="topbar-right">
+      <button class="tutorial-btn" onclick="startTutorial()" title="Tutorial">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      </button>
+      <div class="avatar-wrap">
+        <button class="avatar avatar-btn" onclick="toggleUserMenu(event)">CR</button>
+        <div class="user-menu" id="userMenu" hidden>
+          <button class="um-item" onclick="closeUserMenu(); show('exportar');">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Bajar a Excel
+          </button>
+          <button class="um-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            Mi cuenta
+          </button>
+          <button class="um-item um-danger">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            Salir
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- HOME -->
+  <main id="view-home">
+    <div class="greeting">
+      <h1>Hola, Cristian</h1>
+      <p>Hoy es jueves 30 de abril</p>
+    </div>
+
+    <div class="hero" id="tut-hero" role="button" tabindex="0" onclick="show('cobros-mes')">
+      <div class="hero-head">
+        <div class="hero-label">Tenés que cobrar este mes</div>
+        <div class="hero-currency" id="tut-currency" onclick="event.stopPropagation()">
+          <button class="active" id="cs-ars" onclick="setHeroCurrency('ars')">$</button>
+          <button id="cs-usd" onclick="setHeroCurrency('usd')">USD</button>
+        </div>
+      </div>
+      <div class="hero-number" id="heroNumber"><span class="sym">$</span>26.450.000</div>
+      <div class="hero-progress">
+        <span style="width: 38%"></span>
+        <span class="target-mark" style="left: 50%"></span>
+      </div>
+      <div class="hero-sub" id="heroSub">Cobraste $10.051.000 — un poco atrás del mes</div>
+    </div>
+
+    <div class="secondary-stat">
+      <span class="label">Total prestado en la calle</span>
+      <span class="value" id="heroAside">$184.300.000</span>
+    </div>
+
+    <div class="quick-actions" id="tut-actions">
+      <button class="qa-btn primary" onclick="show('cobre')">
+        <div class="qa-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        </div>
+        <span class="qa-label">Cobrar</span>
+      </button>
+      <button class="qa-btn" onclick="show('prestar')">
+        <div class="qa-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+        </div>
+        <span class="qa-label">Prestar</span>
+      </button>
+      <button class="qa-btn" onclick="show('search')">
+        <div class="qa-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        </div>
+        <span class="qa-label">Buscar</span>
+      </button>
+    </div>
+
+    <div class="card" id="tut-alarms">
+      <div class="card-head"><h2>3 personas tienen cuotas atrasadas</h2></div>
+      <div class="list-item" onclick="show('person')">
+        <div class="li-avatar red">MG</div>
+        <div class="li-body"><div class="li-name">Mateo González</div></div>
+        <div class="li-amt">$750.000</div>
+        <div class="li-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></div>
+      </div>
+      <div class="list-item" onclick="show('person')">
+        <div class="li-avatar orange">ER</div>
+        <div class="li-body"><div class="li-name">Eva Ramírez</div></div>
+        <div class="li-amt">$300.000</div>
+        <div class="li-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></div>
+      </div>
+      <div class="list-item" onclick="show('person')">
+        <div class="li-avatar orange">JD</div>
+        <div class="li-body"><div class="li-name">Johnny Duarte</div></div>
+        <div class="li-amt">$210.000</div>
+        <div class="li-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></div>
+      </div>
+    </div>
+
+    <div class="excel-link-wrap">
+      <button class="onboarding-banner" id="tut-onboarding" onclick="show('importar')">
+        <div class="ob-banner-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="15" y2="17"/></svg>
+        </div>
+        <div class="ob-banner-body">
+          <div class="ob-banner-title">¿Ya prestaste antes?</div>
+          <div class="ob-banner-desc">Cargá tus préstamos viejos para tenerlos en la app</div>
+        </div>
+        <svg class="ob-banner-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+    </div>
+  </main>
+
+  <!-- COBROS DEL MES -->
+  <main id="view-cobros-mes" hidden>
+    <button class="back" onclick="show('home')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      Volver
+    </button>
+    <div class="page-head">
+      <h1>Cobros de abril</h1>
+      <p>Todas las cuotas del mes</p>
+    </div>
+    <div class="hero-compact">
+      <div class="label">Cobrado de $26.450.000</div>
+      <div class="number"><span class="sym">$</span>10.051.000</div>
+      <div class="sub">Te falta $16.399.000 (38%)</div>
+    </div>
+    <div class="filter-tabs">
+      <button class="filter-tab active">Todas (28)</button>
+      <button class="filter-tab">Pagadas (11)</button>
+      <button class="filter-tab">Pendientes (14)</button>
+      <button class="filter-tab">Vencidas (3)</button>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Pagadas este mes</h2></div>
+      <div class="list-item" onclick="show('person-carla')">
+        <div class="li-avatar green">SC</div>
+        <div class="li-body"><div class="li-name">Sofía Castro</div><div class="li-sub">5 abr</div></div>
+        <div class="li-amt">$420.000</div>
+      </div>
+      <div class="list-item" onclick="show('person-carla')">
+        <div class="li-avatar green">RS</div>
+        <div class="li-body"><div class="li-name">Roberto Silva</div><div class="li-sub">8 abr</div></div>
+        <div class="li-amt">USD 1.200</div>
+      </div>
+      <div class="list-item" onclick="show('person-carla')">
+        <div class="li-avatar green">LF</div>
+        <div class="li-body"><div class="li-name">Lucía Fernández</div><div class="li-sub">14 abr</div></div>
+        <div class="li-amt">$420.000</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Con cuotas atrasadas</h2></div>
+      <div class="list-item" onclick="show('person')">
+        <div class="li-avatar red">MG</div>
+        <div class="li-body"><div class="li-name">Mateo González</div><div class="li-sub">3 cuotas atrasadas</div></div>
+        <div class="li-amt">$750.000</div>
+      </div>
+      <div class="list-item" onclick="show('person')">
+        <div class="li-avatar orange">ER</div>
+        <div class="li-body"><div class="li-name">Eva Ramírez</div><div class="li-sub">vencía el 26/04</div></div>
+        <div class="li-amt">$300.000</div>
+      </div>
+      <div class="list-item" onclick="show('person')">
+        <div class="li-avatar orange">JD</div>
+        <div class="li-body"><div class="li-name">Johnny Duarte</div><div class="li-sub">vencía el 29/04</div></div>
+        <div class="li-amt">$210.000</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>Por vencer en mayo</h2></div>
+      <div class="list-item" onclick="show('person-carla')">
+        <div class="li-avatar">CM</div>
+        <div class="li-body"><div class="li-name">Carla Méndez</div><div class="li-sub">2 may</div></div>
+        <div class="li-amt">$280.000</div>
+      </div>
+      <div class="list-item" onclick="show('person-carla')">
+        <div class="li-avatar">HP</div>
+        <div class="li-body"><div class="li-name">Hugo Pérez</div><div class="li-sub">3 may</div></div>
+        <div class="li-amt">$310.000</div>
+      </div>
+      <div class="list-item" onclick="show('person-carla')">
+        <div class="li-avatar">CB</div>
+        <div class="li-body"><div class="li-name">Carlos Bianchi</div><div class="li-sub">3 may</div></div>
+        <div class="li-amt">$300.000</div>
+      </div>
+    </div>
+  </main>
+
+  <!-- PERSONA MATEO -->
+  <main id="view-person" hidden>
+    <button class="back" onclick="show('home')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      Volver
+    </button>
+    <div class="person-head">
+      <h1>Mateo González</h1>
+      <div class="dni">DNI 30.123.456</div>
+      <div class="contact-row">
+        <a class="contact-btn" href="tel:+541123456789">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          Llamar
+        </a>
+        <a class="contact-btn green" href="https://wa.me/541123456789">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448L.057 24z"/></svg>
+          WhatsApp
+        </a>
+      </div>
+    </div>
+    <div class="hero-compact">
+      <div class="label">Te debe</div>
+      <div class="number"><span class="sym">$</span>5.250.000</div>
+      <div class="sub">2 préstamos · 1 con problemas</div>
+    </div>
+    <button class="sublink sublink-warning" onclick="show('person-loans')">
+      <div class="sublink-icon warning">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      </div>
+      <div class="sublink-body">
+        <div class="sublink-title">Ver sus 2 préstamos</div>
+        <div class="sublink-sub warning">3 cuotas vencidas · $750.000</div>
+      </div>
+      <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+    </button>
+    <button class="sublink">
+      <div class="sublink-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      </div>
+      <div class="sublink-body">
+        <div class="sublink-title">Notas y seguimiento</div>
+        <div class="sublink-sub">Última: hace 4 días</div>
+      </div>
+      <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+    </button>
+    <button class="sublink">
+      <div class="sublink-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      </div>
+      <div class="sublink-body">
+        <div class="sublink-title">Datos y dirección</div>
+        <div class="sublink-sub">Cliente desde mayo 2021</div>
+      </div>
+      <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+    </button>
+  </main>
+
+  <!-- PRÉSTAMOS DE LA PERSONA -->
+  <main id="view-person-loans" hidden>
+    <button class="back" onclick="show('person')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      Volver
+    </button>
+    <div class="page-head">
+      <h1>Préstamos de Mateo</h1>
+      <p>2 activos</p>
+    </div>
+    <div class="loan warn">
+      <div class="loan-head">
+        <div>
+          <div class="loan-title">Préstamo del auto</div>
+          <div class="loan-sub">Empezó en agosto 2024</div>
+        </div>
+        <div class="loan-status red">No pagó</div>
+      </div>
+      <div class="loan-rows">
+        <div class="loan-row"><span class="label">Cuotas</span><span class="value">7 de 24</span></div>
+        <div class="loan-row"><span class="label">Falta cobrar</span><span class="value">$4.250.000</span></div>
+        <div class="loan-row"><span class="label">Atrasado</span><span class="value red">$750.000</span></div>
+      </div>
+      <button class="loan-cta" onclick="show('cobre')">Cobrar cuota</button>
+    </div>
+    <div class="loan">
+      <div class="loan-head">
+        <div>
+          <div class="loan-title">Préstamo de $1.500.000</div>
+          <div class="loan-sub">Empezó en noviembre 2023</div>
+        </div>
+        <div class="loan-status green">Al día</div>
+      </div>
+      <div class="loan-rows">
+        <div class="loan-row"><span class="label">Cuotas</span><span class="value">16 de 18</span></div>
+        <div class="loan-row"><span class="label">Falta cobrar</span><span class="value">$250.000</span></div>
+        <div class="loan-row"><span class="label">Próxima</span><span class="value muted">$125.000 el 02/05</span></div>
+      </div>
+      <button class="loan-cta" onclick="show('cobre')">Cobrar cuota</button>
+    </div>
+  </main>
+
+  <!-- PERSONA CARLA -->
+  <main id="view-person-carla" hidden>
+    <button class="back" onclick="show('home')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      Volver
+    </button>
+    <div class="person-head">
+      <h1>Carla Méndez</h1>
+      <div class="dni">DNI 32.876.543</div>
+      <div class="contact-row">
+        <a class="contact-btn" href="tel:+541198765432">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          Llamar
+        </a>
+        <a class="contact-btn green" href="https://wa.me/541198765432">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448L.057 24z"/></svg>
+          WhatsApp
+        </a>
+      </div>
+    </div>
+    <div class="hero-compact">
+      <div class="label">Te debe</div>
+      <div class="number"><span class="sym">$</span>1.680.000</div>
+      <div class="sub">1 préstamo · al día</div>
+    </div>
+    <div class="loan">
+      <div class="loan-head">
+        <div>
+          <div class="loan-title">Préstamo de $2.000.000</div>
+          <div class="loan-sub">Empezó en octubre 2024</div>
+        </div>
+        <div class="loan-status green">Al día</div>
+      </div>
+      <div class="loan-rows">
+        <div class="loan-row"><span class="label">Cuotas</span><span class="value">7 de 24</span></div>
+        <div class="loan-row"><span class="label">Falta cobrar</span><span class="value">$1.680.000</span></div>
+        <div class="loan-row"><span class="label">Próxima</span><span class="value muted">$280.000 el 02/05</span></div>
+      </div>
+      <button class="loan-cta" onclick="show('cobre')">Cobrar cuota</button>
+    </div>
+  </main>
+
+  <!-- COBRAR WIZARD -->
+  <main id="view-cobre" hidden>
+    <button class="back" onclick="show('home')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      Volver
+    </button>
+    <div class="wizard-progress">
+      <div class="wp-step active" id="wp-1"></div>
+      <div class="wp-step" id="wp-2"></div>
+      <div class="wp-step" id="wp-3"></div>
+    </div>
+
+    <div class="wizard-step" id="cobre-step-1">
+      <div class="wizard-q">¿Cuánto te pagó Mateo?</div>
+      <div class="amount-input-wrap">
+        <span class="sym-prefix">$</span>
+        <input type="text" value="250.000" />
+      </div>
+      <div class="quota-info">
+        <div class="row"><span>Cuota del 26 de abril</span><strong>$250.000</strong></div>
+        <div class="row ok">✓ Cubre la cuota completa</div>
+      </div>
+      <div class="wizard-foot">
+        <button class="wizard-back" onclick="show('home')">Cancelar</button>
+        <button class="wizard-next" onclick="goWizardStep(2)">Siguiente</button>
+      </div>
+    </div>
+
+    <div class="wizard-step" id="cobre-step-2" hidden>
+      <div class="wizard-q">¿Cómo te pagó?</div>
+      <div class="method-grid">
+        <button class="method-btn selected" onclick="selectMethod(this)">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/></svg></div>
+          Efectivo
+        </button>
+        <button class="method-btn" onclick="selectMethod(this)">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/><path d="M7 15h2"/></svg></div>
+          Transferencia
+        </button>
+      </div>
+      <button class="more-methods" onclick="toggleMoreMethods()">
+        <span id="moreMethodsLabel">+ Otra forma de pago</span>
+      </button>
+      <div class="method-grid" id="extraMethods" hidden style="margin-top: 8px;">
+        <button class="method-btn" onclick="selectMethod(this)">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 12h20"/></svg></div>
+          MercadoPago
+        </button>
+        <button class="method-btn" onclick="selectMethod(this)">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="1"/><path d="M7 11h10M7 15h6"/></svg></div>
+          Cheque
+        </button>
+      </div>
+      <div class="wizard-foot">
+        <button class="wizard-back" onclick="goWizardStep(1)">Atrás</button>
+        <button class="wizard-next" onclick="goWizardStep(3)">Siguiente</button>
+      </div>
+    </div>
+
+    <div class="wizard-step" id="cobre-step-3" hidden>
+      <div class="wizard-q">¿Cuándo?</div>
+      <div class="date-input-wrap" onclick="toggleCalendar()">
+        <input type="text" id="dateDisplay" value="Hoy, 30 de abril" readonly />
+        <div class="date-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        </div>
+      </div>
+      <div class="calendar" id="calendar" hidden>
+        <div class="calendar-head">
+          <button class="cal-nav" onclick="event.stopPropagation()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <span class="cal-month">Abril 2026</span>
+          <button class="cal-nav" onclick="event.stopPropagation()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+        </div>
+        <div class="cal-weekdays">
+          <span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span>
+        </div>
+        <div class="cal-days">
+          <button class="cal-day blank"></button>
+          <button class="cal-day blank"></button>
+          <button class="cal-day" onclick="pickDate('1 abr', this, event)">1</button>
+          <button class="cal-day" onclick="pickDate('2 abr', this, event)">2</button>
+          <button class="cal-day" onclick="pickDate('3 abr', this, event)">3</button>
+          <button class="cal-day weekend" onclick="pickDate('4 abr', this, event)">4</button>
+          <button class="cal-day weekend" onclick="pickDate('5 abr', this, event)">5</button>
+          <button class="cal-day" onclick="pickDate('6 abr', this, event)">6</button>
+          <button class="cal-day" onclick="pickDate('7 abr', this, event)">7</button>
+          <button class="cal-day" onclick="pickDate('8 abr', this, event)">8</button>
+          <button class="cal-day" onclick="pickDate('9 abr', this, event)">9</button>
+          <button class="cal-day" onclick="pickDate('10 abr', this, event)">10</button>
+          <button class="cal-day weekend" onclick="pickDate('11 abr', this, event)">11</button>
+          <button class="cal-day weekend" onclick="pickDate('12 abr', this, event)">12</button>
+          <button class="cal-day" onclick="pickDate('13 abr', this, event)">13</button>
+          <button class="cal-day" onclick="pickDate('14 abr', this, event)">14</button>
+          <button class="cal-day" onclick="pickDate('15 abr', this, event)">15</button>
+          <button class="cal-day" onclick="pickDate('16 abr', this, event)">16</button>
+          <button class="cal-day" onclick="pickDate('17 abr', this, event)">17</button>
+          <button class="cal-day weekend" onclick="pickDate('18 abr', this, event)">18</button>
+          <button class="cal-day weekend" onclick="pickDate('19 abr', this, event)">19</button>
+          <button class="cal-day" onclick="pickDate('20 abr', this, event)">20</button>
+          <button class="cal-day" onclick="pickDate('21 abr', this, event)">21</button>
+          <button class="cal-day" onclick="pickDate('22 abr', this, event)">22</button>
+          <button class="cal-day" onclick="pickDate('23 abr', this, event)">23</button>
+          <button class="cal-day" onclick="pickDate('24 abr', this, event)">24</button>
+          <button class="cal-day weekend" onclick="pickDate('25 abr', this, event)">25</button>
+          <button class="cal-day weekend" onclick="pickDate('26 abr', this, event)">26</button>
+          <button class="cal-day" onclick="pickDate('27 abr', this, event)">27</button>
+          <button class="cal-day" onclick="pickDate('28 abr', this, event)">28</button>
+          <button class="cal-day" onclick="pickDate('29 abr', this, event)">29</button>
+          <button class="cal-day selected" onclick="pickDate('Hoy, 30 de abril', this, event)">30</button>
+        </div>
+      </div>
+      <div class="wizard-foot">
+        <button class="wizard-back" onclick="goWizardStep(2)">Atrás</button>
+        <button class="wizard-next" onclick="show('cobro-listo')">Anotar el pago</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- COBRO LISTO -->
+  <main id="view-cobro-listo" hidden>
+    <div class="success-screen">
+      <div class="success-check">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <div class="success-title">¡Listo!</div>
+      <div class="success-sub">Anotaste el pago de Mateo</div>
+    </div>
+    <div class="receipt-card">
+      <div class="receipt-row"><span class="receipt-label">Cliente</span><span class="receipt-value">Mateo González</span></div>
+      <div class="receipt-row"><span class="receipt-label">Cuota</span><span class="receipt-value">8 de 24</span></div>
+      <div class="receipt-row"><span class="receipt-label">Forma</span><span class="receipt-value">Efectivo · hoy</span></div>
+      <div class="receipt-row total"><span class="receipt-label">Cobrado</span><span class="receipt-value-big">$250.000</span></div>
+    </div>
+    <div class="actions-stack">
+      <a class="action-btn whatsapp" href="https://wa.me/541123456789?text=Hola%20Mateo,%20te%20mando%20el%20comprobante%20del%20pago.">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448L.057 24z"/></svg></div>
+        <div class="text">
+          <div class="title">Mandar comprobante por WhatsApp</div>
+          <div class="desc">Le abrimos el chat con todo listo</div>
+        </div>
+      </a>
+      <button class="action-btn" onclick="show('search')">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></div>
+        <div class="text">
+          <div class="title">Cobrar a otra persona</div>
+          <div class="desc">Buscar al próximo cliente</div>
+        </div>
+      </button>
+      <button class="action-btn" onclick="show('home')">
+        <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div>
+        <div class="text">
+          <div class="title">Listo, terminé</div>
+          <div class="desc">Volver al inicio</div>
+        </div>
+      </button>
+    </div>
+  </main>
+
+  <!-- BUSCAR -->
+  <main id="view-search" hidden>
+    <button class="back" onclick="show('home')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      Volver
+    </button>
+    <div class="page-head">
+      <h1>Buscar</h1>
+    </div>
+    <div class="search-box">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input type="text" placeholder="Nombre o DNI" value="mat" />
+    </div>
+    <div class="card">
+      <div class="card-head"><h2>3 resultados</h2></div>
+      <div class="list-item" onclick="show('person')">
+        <div class="li-avatar red">MG</div>
+        <div class="li-body"><div class="li-name">Mateo González</div><div class="li-sub">Debe $5.250.000</div></div>
+        <div class="li-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></div>
+      </div>
+      <div class="list-item" onclick="show('person-carla')">
+        <div class="li-avatar green">MR</div>
+        <div class="li-body"><div class="li-name">Mateo Rodríguez</div><div class="li-sub">Al día · debe $890.000</div></div>
+        <div class="li-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></div>
+      </div>
+      <div class="list-item" onclick="show('person-carla')">
+        <div class="li-avatar">MA</div>
+        <div class="li-body"><div class="li-name">Matías Álvarez</div><div class="li-sub">Sin préstamos</div></div>
+        <div class="li-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- PRESTAR -->
+  <main id="view-prestar" hidden>
+    <button class="back" onclick="show('home')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      Volver
+    </button>
+
+    <div class="wizard-progress">
+      <div class="wp-step active" id="pwp-1"></div>
+      <div class="wp-step" id="pwp-2"></div>
+      <div class="wp-step" id="pwp-3"></div>
+      <div class="wp-step" id="pwp-4"></div>
+    </div>
+
+    <!-- PASO 1: ¿A quién? — elegir entre buscar existente o cargar nuevo -->
+    <div class="wizard-step" id="prestar-step-1">
+      <div class="wizard-q">¿A quién le prestás?</div>
+
+      <div class="pick-options">
+        <button class="pick-btn" onclick="goPrestarStep('search')">
+          <div class="pick-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></div>
+          <div class="pick-text">
+            <div class="pick-title">Buscar cliente que ya tengo</div>
+            <div class="pick-desc">Si ya le presté antes</div>
+          </div>
+        </button>
+        <button class="pick-btn" onclick="goPrestarStep('new')">
+          <div class="pick-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg></div>
+          <div class="pick-text">
+            <div class="pick-title">Cargar cliente nuevo</div>
+            <div class="pick-desc">Si es la primera vez</div>
+          </div>
+        </button>
+      </div>
+    </div>
+
+    <!-- PASO 1A: buscar cliente existente (interno al wizard) -->
+    <div class="wizard-step" id="prestar-step-search" hidden>
+      <div class="context-badge">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+        Estás cargando un préstamo nuevo
+      </div>
+      <div class="wizard-q">¿A quién le vas a prestar?</div>
+
+      <div class="search-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input type="text" placeholder="Nombre o DNI" value="mat" />
+      </div>
+
+      <div class="card">
+        <div class="list-item" onclick="selectClientForLoan('Mateo Rodríguez', 'MR')">
+          <div class="li-avatar green">MR</div>
+          <div class="li-body"><div class="li-name">Mateo Rodríguez</div><div class="li-sub">Al día · debe $890.000</div></div>
+          <div class="li-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></div>
+        </div>
+        <div class="list-item" onclick="selectClientForLoan('Matías Álvarez', 'MA')">
+          <div class="li-avatar">MA</div>
+          <div class="li-body"><div class="li-name">Matías Álvarez</div><div class="li-sub">Sin préstamos</div></div>
+          <div class="li-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></div>
+        </div>
+        <div class="list-item" onclick="selectClientForLoan('Carlos Bianchi', 'CB')">
+          <div class="li-avatar green">CB</div>
+          <div class="li-body"><div class="li-name">Carlos Bianchi</div><div class="li-sub">Al día · debe $3.900.000</div></div>
+          <div class="li-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></div>
+        </div>
+      </div>
+
+      <div class="wizard-foot">
+        <button class="wizard-back" onclick="goPrestarStep(1)">Atrás</button>
+      </div>
+    </div>
+
+    <!-- PASO 1B: cargar cliente nuevo (mini form inline) -->
+    <div class="wizard-step" id="prestar-step-new" hidden>
+      <div class="wizard-q">Cliente nuevo</div>
+
+      <div class="field">
+        <label>Nombre y apellido</label>
+        <input type="text" placeholder="Ej: Juan Pérez" />
+      </div>
+      <div class="field">
+        <label>DNI</label>
+        <input type="text" placeholder="Ej: 30123456" />
+      </div>
+      <div class="field">
+        <label>Teléfono <span style="color: var(--ink-3); font-weight: 400;">(opcional)</span></label>
+        <input type="text" placeholder="Ej: 11-2345-6789" />
+      </div>
+
+      <div class="wizard-foot">
+        <button class="wizard-back" onclick="goPrestarStep(1)">Atrás</button>
+        <button class="wizard-next" onclick="selectClientForLoan('Juan Pérez', 'JP')">Siguiente</button>
+      </div>
+    </div>
+
+    <!-- PASO 2: ¿Cuánto? -->
+    <div class="wizard-step" id="prestar-step-2" hidden>
+      <div class="wizard-q">¿Cuánto le prestás a <span id="prestar-clientName">Juan</span>?</div>
+
+      <div class="currency-toggle-form" style="margin-bottom: 16px;">
+        <button class="ct-btn active" id="ct-ars" onclick="setFormCurrency('ARS')">Pesos</button>
+        <button class="ct-btn" id="ct-usd" onclick="setFormCurrency('USD')">Dólares</button>
+      </div>
+
+      <div class="amount-input-wrap">
+        <span class="sym-prefix" id="prestar-sym">$</span>
+        <input type="text" value="1.000.000" id="amount-input" />
+      </div>
+
+      <div class="substep-label">¿Para qué le prestás? <span style="color: var(--ink-3); font-weight: 400;">(opcional)</span></div>
+      <div class="pills-row" id="purpose-pills">
+        <button class="pill-btn" onclick="selectPurpose(this, 'Mercadería')">Mercadería</button>
+        <button class="pill-btn" onclick="selectPurpose(this, 'Auto / Moto')">Auto / Moto</button>
+        <button class="pill-btn" onclick="selectPurpose(this, 'Electrodoméstico')">Electrodoméstico</button>
+        <button class="pill-btn" onclick="selectPurpose(this, 'Personal')">Personal</button>
+        <button class="pill-btn" onclick="selectPurpose(this, 'Otro')">Otro</button>
+      </div>
+
+      <button class="expand-link" id="collateral-toggle" onclick="toggleCollateral()">
+        <span>¿Deja algo en garantía? <span class="expand-value" id="collateral-value">No</span></span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+
+      <div class="expand-content" id="collateral-content" hidden>
+        <div class="pills-row">
+          <button class="pill-btn active" onclick="selectCollateral(this, 'No')">No</button>
+          <button class="pill-btn" onclick="selectCollateral(this, 'Auto / Moto')">Auto / Moto</button>
+          <button class="pill-btn" onclick="selectCollateral(this, 'Electrodoméstico')">Electrodoméstico</button>
+          <button class="pill-btn" onclick="selectCollateral(this, 'Cheque')">Cheque</button>
+          <button class="pill-btn" onclick="selectCollateral(this, 'Otro')">Otro</button>
+        </div>
+      </div>
+
+      <div class="wizard-foot">
+        <button class="wizard-back" onclick="goPrestarStep(1)">Atrás</button>
+        <button class="wizard-next" onclick="goPrestarStep(3)">Siguiente</button>
+      </div>
+    </div>
+
+    <!-- PASO 3: cuántas cuotas y de cuánto -->
+    <div class="wizard-step" id="prestar-step-3" hidden>
+      <div class="wizard-q">¿Cómo se devuelve?</div>
+
+      <div class="field">
+        <label>¿En cuántas cuotas?</label>
+        <input type="number" value="12" />
+      </div>
+
+      <div class="field">
+        <label>¿De cuánto cada cuota?</label>
+        <input type="text" value="$ 100.000" id="amount-input-2" />
+        <div class="help">Total a devolver: $1.200.000</div>
+      </div>
+
+      <div class="field">
+        <label>Cada cuánto paga</label>
+        <select>
+          <option>Una vez por mes</option>
+          <option>Cada 15 días</option>
+          <option>Una vez por semana</option>
+          <option>Todos los días</option>
+        </select>
+      </div>
+
+      <div class="wizard-foot">
+        <button class="wizard-back" onclick="goPrestarStep(2)">Atrás</button>
+        <button class="wizard-next" onclick="goPrestarStep(4)">Siguiente</button>
+      </div>
+    </div>
+
+    <!-- PASO 4: cuándo arranca y confirmación -->
+    <div class="wizard-step" id="prestar-step-4" hidden>
+      <div class="wizard-q">Confirmá el préstamo</div>
+
+      <div class="field">
+        <label>¿Cuándo paga la primera cuota?</label>
+        <input type="text" value="2 de junio" />
+      </div>
+
+      <div class="receipt-card" style="margin-top: 16px;">
+        <div class="receipt-row"><span class="receipt-label">A</span><span class="receipt-value" id="prestar-summary-name">Juan Pérez</span></div>
+        <div class="receipt-row"><span class="receipt-label">Le prestás</span><span class="receipt-value" id="prestar-summary-amount">$1.000.000</span></div>
+        <div class="receipt-row"><span class="receipt-label">Para</span><span class="receipt-value" id="prestar-summary-purpose">—</span></div>
+        <div class="receipt-row"><span class="receipt-label">Garantía</span><span class="receipt-value" id="prestar-summary-collateral">Sin garantía</span></div>
+        <div class="receipt-row"><span class="receipt-label">Devuelve en</span><span class="receipt-value">12 cuotas de $100.000</span></div>
+        <div class="receipt-row"><span class="receipt-label">Frecuencia</span><span class="receipt-value">Mensual</span></div>
+        <div class="receipt-row total"><span class="receipt-label">Total a devolver</span><span class="receipt-value-big">$1.200.000</span></div>
+      </div>
+
+      <div class="wizard-foot">
+        <button class="wizard-back" onclick="goPrestarStep(3)">Atrás</button>
+        <button class="wizard-next" onclick="show('prestamo-listo')">Cargar el préstamo</button>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ÉXITO al crear préstamo -->
+  <main id="view-prestamo-listo" hidden>
+    <div class="success-screen">
+      <div class="success-check">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+      </div>
+      <h1 class="success-title">Préstamo creado</h1>
+      <p class="success-sub">Le prestaste $1.000.000 a <span id="prestamo-listo-name">Juan Pérez</span> en 12 cuotas</p>
+
+      <div class="actions-stack">
+        <a class="action-btn whatsapp" href="https://wa.me/541123456789?text=Hola,%20te%20paso%20el%20detalle%20del%20pr%C3%A9stamo.">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448L.057 24z"/></svg></div>
+          <div class="text">
+            <div class="title">Mandar detalle por WhatsApp</div>
+            <div class="desc">Le abrimos el chat con todo listo</div>
+          </div>
+        </a>
+        <button class="action-btn" onclick="show('prestar'); resetPrestarWizard();">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div>
+          <div class="text">
+            <div class="title">Prestar a otra persona</div>
+            <div class="desc">Empezar un préstamo nuevo</div>
+          </div>
+        </button>
+        <button class="action-btn" onclick="show('home')">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div>
+          <div class="text">
+            <div class="title">Listo, terminé</div>
+            <div class="desc">Volver al inicio</div>
+          </div>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- EXPORTAR (selector de qué bajar) -->
+  <main id="view-exportar" hidden>
+    <button class="back" onclick="show('home')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      Volver
+    </button>
+    <div class="page-head">
+      <h1>¿Qué querés bajar?</h1>
+      <p>Elegí una opción</p>
+    </div>
+
+    <div class="export-options">
+      <label class="export-option selected">
+        <input type="radio" name="export-type" checked>
+        <div class="eo-body">
+          <div class="eo-title">Mis clientes</div>
+          <div class="eo-desc">Las 42 personas con sus deudas y datos de contacto</div>
+        </div>
+        <span class="eo-radio"></span>
+      </label>
+
+      <label class="export-option">
+        <input type="radio" name="export-type">
+        <div class="eo-body">
+          <div class="eo-title">Movimientos del mes</div>
+          <div class="eo-desc">Todos los cobros y préstamos de abril</div>
+        </div>
+        <span class="eo-radio"></span>
+      </label>
+
+      <label class="export-option">
+        <input type="radio" name="export-type">
+        <div class="eo-body">
+          <div class="eo-title">Cartera completa</div>
+          <div class="eo-desc">Todos los préstamos activos con cuotas y estado</div>
+        </div>
+        <span class="eo-radio"></span>
+      </label>
+    </div>
+
+    <div class="submit-bar">
+      <button>
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -3px; margin-right: 6px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Descargar Excel
+      </button>
+    </div>
+  </main>
+
+  <!-- IMPORTAR / ONBOARDING -->
+  <main id="view-importar" hidden>
+    <button class="back" onclick="show('home')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      Volver
+    </button>
+    <div class="page-head">
+      <h1>Cargar tus préstamos</h1>
+      <p>Anotalos uno por uno</p>
+    </div>
+    <div class="onboarding-card">
+      <div class="ob-illustration">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="15" y2="17"/></svg>
+      </div>
+      <h3 class="ob-title">Tené tu cuaderno a mano</h3>
+      <p class="ob-desc">Cargá uno, después otro, después otro. Pueden ser muchos, no hay problema.</p>
+    </div>
+    <div class="ob-progress">
+      <span><strong>0</strong> cargados</span>
+      <span class="hint">Pausá cuando quieras</span>
+    </div>
+    <button class="ob-cta" onclick="show('prestar')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+      Cargar el primero
+    </button>
+    <div class="ob-tip">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      <span>Empezá por los préstamos con problemas o los más grandes. Esos son los que más te conviene tener anotados primero.</span>
+    </div>
+  </main>
+
+  <footer class="footer" hidden></footer>
+
+</div>
+
+<!-- TUTORIAL OVERLAYS -->
+<div id="tutorialOverlay" class="tutorial-overlay" hidden></div>
+<div id="tutorialSpotlight" class="tutorial-spotlight" hidden></div>
+<div id="tutorialCard" class="tutorial-card" hidden></div>
+<div id="tutorialModal" class="tutorial-modal" hidden></div>
+
+<script>
+  function show(view) {
+    document.querySelectorAll('main').forEach(m => m.hidden = true);
+    const target = document.getElementById('view-' + view);
+    if (target) target.hidden = false;
+    window.scrollTo(0, 0);
+    if (view === 'cobre') goWizardStep(1);
+    if (view === 'prestar') resetPrestarWizard();
+  }
+
+  function setHeroCurrency(mode) {
+    document.getElementById('cs-ars').classList.toggle('active', mode === 'ars');
+    document.getElementById('cs-usd').classList.toggle('active', mode === 'usd');
+    const number = document.getElementById('heroNumber');
+    const sub = document.getElementById('heroSub');
+    const aside = document.getElementById('heroAside');
+    if (mode === 'ars') {
+      number.innerHTML = '<span class="sym">$</span>22.738.000';
+      sub.textContent = 'Cobraste $8.620.000 — un poco atrás del mes';
+      aside.textContent = '$169.000.000';
+    } else {
+      number.innerHTML = '<span class="sym">USD</span>3.005';
+      sub.textContent = 'Cobraste USD 1.158 — vas bien';
+      aside.textContent = 'USD 12.400';
+    }
+  }
+
+  function setFormCurrency(mode) {
+    document.getElementById('ct-ars').classList.toggle('active', mode === 'ARS');
+    document.getElementById('ct-usd').classList.toggle('active', mode === 'USD');
+    const amt = document.getElementById('amount-input');
+    const amt2 = document.getElementById('amount-input-2');
+    const sym = document.getElementById('prestar-sym');
+    if (mode === 'ARS') {
+      if (amt) amt.value = '1.000.000';
+      if (amt2) amt2.value = '$ 100.000';
+      if (sym) sym.textContent = '$';
+    } else {
+      if (amt) amt.value = '1.000';
+      if (amt2) amt2.value = 'USD 100';
+      if (sym) sym.textContent = 'USD';
+    }
+  }
+
+  function goWizardStep(n) {
+    for (let i = 1; i <= 3; i++) {
+      const step = document.getElementById('cobre-step-' + i);
+      if (step) step.hidden = (i !== n);
+    }
+    document.getElementById('wp-1').classList.toggle('active', n >= 1);
+    document.getElementById('wp-2').classList.toggle('active', n >= 2);
+    document.getElementById('wp-3').classList.toggle('active', n >= 3);
+  }
+
+  // Wizard Prestar plata
+  function goPrestarStep(n) {
+    // Ocultar todos los pasos
+    ['1', 'search', 'new', '2', '3', '4'].forEach(s => {
+      const el = document.getElementById('prestar-step-' + s);
+      if (el) el.hidden = true;
+    });
+    // Mostrar el solicitado
+    const target = document.getElementById('prestar-step-' + n);
+    if (target) target.hidden = false;
+
+    // Progreso visual: cuál paso lógico está activo
+    let progress = 1;
+    if (n === 1 || n === 'search' || n === 'new') progress = 1;
+    else if (n === 2) progress = 2;
+    else if (n === 3) progress = 3;
+    else if (n === 4) progress = 4;
+    document.getElementById('pwp-1').classList.toggle('active', progress >= 1);
+    document.getElementById('pwp-2').classList.toggle('active', progress >= 2);
+    document.getElementById('pwp-3').classList.toggle('active', progress >= 3);
+    document.getElementById('pwp-4').classList.toggle('active', progress >= 4);
+
+    window.scrollTo(0, 0);
+  }
+
+  // Cuando se elige cliente (ya sea desde buscador o cargando nuevo), pasa al paso 2
+  function selectClientForLoan(name, initials) {
+    document.getElementById('prestar-clientName').textContent = name.split(' ')[0];
+    document.getElementById('prestar-summary-name').textContent = name;
+    const successName = document.getElementById('prestamo-listo-name');
+    if (successName) successName.textContent = name;
+    goPrestarStep(2);
+  }
+
+  // Selección de destino del préstamo (pills)
+  function selectPurpose(btn, value) {
+    btn.parentElement.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    // Guardamos el valor para el resumen final
+    window._loanPurpose = value;
+    const summaryEl = document.getElementById('prestar-summary-purpose');
+    if (summaryEl) summaryEl.textContent = value;
+  }
+
+  // Selección de garantía (pills dentro del expandible)
+  function selectCollateral(btn, value) {
+    btn.parentElement.querySelectorAll('.pill-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('collateral-value').textContent = value;
+    window._loanCollateral = value;
+    const summaryEl = document.getElementById('prestar-summary-collateral');
+    if (summaryEl) summaryEl.textContent = value === 'No' ? 'Sin garantía' : value;
+  }
+
+  // Abrir / cerrar la sección de garantía
+  function toggleCollateral() {
+    const toggle = document.getElementById('collateral-toggle');
+    const content = document.getElementById('collateral-content');
+    const isOpen = toggle.classList.toggle('open');
+    content.hidden = !isOpen;
+  }
+
+  // Reset cuando se entra a Prestar desde fuera
+  function resetPrestarWizard() {
+    goPrestarStep(1);
+    // Limpiar selecciones
+    document.querySelectorAll('#purpose-pills .pill-btn').forEach(b => b.classList.remove('active'));
+    window._loanPurpose = null;
+    window._loanCollateral = 'No';
+    document.getElementById('collateral-value').textContent = 'No';
+    const toggle = document.getElementById('collateral-toggle');
+    if (toggle && toggle.classList.contains('open')) {
+      toggle.classList.remove('open');
+      document.getElementById('collateral-content').hidden = true;
+    }
+  }
+
+  function selectMethod(btn) {
+    btn.parentElement.querySelectorAll('.method-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+  }
+
+  function toggleMoreMethods() {
+    const more = document.getElementById('extraMethods');
+    const lbl = document.getElementById('moreMethodsLabel');
+    if (more.hidden) { more.hidden = false; lbl.textContent = '− Ocultar otras formas'; }
+    else { more.hidden = true; lbl.textContent = '+ Otra forma de pago'; }
+  }
+
+  function toggleCalendar() {
+    document.getElementById('calendar').hidden = !document.getElementById('calendar').hidden;
+  }
+
+  function pickDate(label, btn, ev) {
+    if (ev) ev.stopPropagation();
+    document.getElementById('dateDisplay').value = label;
+    document.querySelectorAll('.cal-day').forEach(d => d.classList.remove('selected'));
+    btn.classList.add('selected');
+    setTimeout(() => { document.getElementById('calendar').hidden = true; }, 150);
+  }
+
+  function togglePrestarAdvanced() {
+    const adv = document.getElementById('prestarAdvanced');
+    const btn = document.getElementById('prestarToggleBtn');
+    const lbl = document.getElementById('prestarToggleLabel');
+    if (adv.hidden) { adv.hidden = false; btn.classList.add('open'); lbl.textContent = 'Mostrar menos'; }
+    else { adv.hidden = true; btn.classList.remove('open'); lbl.textContent = '¿Querés agregar algo más?'; }
+  }
+
+  // Menú del avatar (Bajar a Excel / Mi cuenta / Salir)
+  function toggleUserMenu(ev) {
+    ev.stopPropagation();
+    const menu = document.getElementById('userMenu');
+    menu.hidden = !menu.hidden;
+  }
+  function closeUserMenu() {
+    document.getElementById('userMenu').hidden = true;
+  }
+  // Cerrar menú al tocar fuera
+  document.addEventListener('click', (e) => {
+    const menu = document.getElementById('userMenu');
+    if (menu && !menu.hidden && !e.target.closest('.avatar-wrap')) {
+      menu.hidden = true;
+    }
+  });
+
+  // Selección de opción de export (radios visuales)
+  document.addEventListener('click', (e) => {
+    const opt = e.target.closest('.export-option');
+    if (!opt) return;
+    document.querySelectorAll('.export-option').forEach(o => o.classList.remove('selected'));
+    opt.classList.add('selected');
+    const radio = opt.querySelector('input[type="radio"]');
+    if (radio) radio.checked = true;
+  });
+
+  // ═══ TUTORIAL ═══
+  const tutorialSteps = [
+    { type: 'modal', icon: 'wave', title: '¡Bienvenido a Cuentas Claras!', body: 'Una app simple para llevar al día la plata que prestás o el fiado que das en tu negocio. Lo anotás y siempre lo encontrás. Te muestro lo básico en 10 segundos.', cta: 'Empezar' },
+    { type: 'spotlight', target: 'tut-hero', step: 'Paso 1 de 4', title: 'Cuánto tenés que cobrar', body: 'Acá ves la plata que esperás cobrar este mes. La barra te dice cómo vas.', cta: 'Siguiente' },
+    { type: 'spotlight', target: 'tut-actions', step: 'Paso 2 de 4', title: 'Tus tres botones', body: 'Cobrar es lo que más vas a usar. Prestar para crear un préstamo nuevo. Buscar para encontrar a alguien.', cta: 'Siguiente' },
+    { type: 'spotlight', target: 'tut-alarms', step: 'Paso 3 de 4', title: 'Quién está atrasado', body: 'Acá aparecen los que tienen cuotas atrasadas. Tocá una persona para ver el detalle.', cta: 'Siguiente' },
+    { type: 'spotlight', target: 'tut-onboarding', step: 'Paso 4 de 4', title: '¿Tenés préstamos viejos?', body: 'Si ya prestaste plata antes, tocá acá para cargarlos uno por uno. Después arrancás con todo en orden.', cta: 'Siguiente' },
+    { type: 'modal', icon: 'check', title: 'Listo, ya estás', body: 'Si tenés préstamos viejos, empezá cargándolos desde el banner azul. Si no, ya podés prestar tu primera plata.', cta: 'Empezar a usar' }
+  ];
+
+  let tutorialIndex = 0;
+
+  function startTutorial() {
+    tutorialIndex = 0;
+    show('home');
+    setTimeout(() => renderTutorialStep(), 100);
+  }
+
+  function nextTutorialStep() {
+    tutorialIndex++;
+    if (tutorialIndex >= tutorialSteps.length) endTutorial();
+    else renderTutorialStep();
+  }
+
+  function endTutorial() {
+    document.getElementById('tutorialOverlay').hidden = true;
+    document.getElementById('tutorialSpotlight').hidden = true;
+    document.getElementById('tutorialCard').hidden = true;
+    document.getElementById('tutorialModal').hidden = true;
+  }
+
+  function renderTutorialStep() {
+    const step = tutorialSteps[tutorialIndex];
+    const overlay = document.getElementById('tutorialOverlay');
+    const spotlight = document.getElementById('tutorialSpotlight');
+    const card = document.getElementById('tutorialCard');
+    const modal = document.getElementById('tutorialModal');
+
+    if (step.type === 'modal') {
+      overlay.hidden = false;
+      spotlight.hidden = true;
+      card.hidden = true;
+      modal.hidden = false;
+      const iconSvg = step.icon === 'wave'
+        ? '<svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M 22 8 A 8 8 0 1 0 22 24" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg>'
+        : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+      modal.innerHTML = `
+        <div class="icon">${iconSvg}</div>
+        <h2>${step.title}</h2>
+        <p>${step.body}</p>
+        <button class="primary" onclick="nextTutorialStep()">${step.cta}</button>
+        ${tutorialIndex === 0 ? '<button class="secondary" onclick="endTutorial()">Saltar tutorial</button>' : ''}
+      `;
+    } else {
+      modal.hidden = true;
+      overlay.hidden = false;
+      const targetEl = document.getElementById(step.target);
+      if (!targetEl) { nextTutorialStep(); return; }
+
+      const rect = targetEl.getBoundingClientRect();
+      const padding = 8;
+      spotlight.hidden = false;
+      spotlight.style.top = (rect.top + window.scrollY - padding) + 'px';
+      spotlight.style.left = (rect.left - padding) + 'px';
+      spotlight.style.width = (rect.width + padding * 2) + 'px';
+      spotlight.style.height = (rect.height + padding * 2) + 'px';
+
+      card.hidden = false;
+      card.innerHTML = `
+        <div class="tut-step">${step.step}</div>
+        <h3>${step.title}</h3>
+        <p>${step.body}</p>
+        <div class="tutorial-foot">
+          <button class="tut-skip" onclick="endTutorial()">Saltar</button>
+          <button class="tut-next" onclick="nextTutorialStep()">${step.cta}</button>
+        </div>
+      `;
+
+      const cardHeight = 180;
+      const spaceBelow = window.innerHeight - rect.bottom;
+      const spaceAbove = rect.top;
+      let cardTop;
+      if (spaceBelow >= cardHeight + 20) {
+        cardTop = rect.bottom + window.scrollY + 16;
+      } else if (spaceAbove >= cardHeight + 20) {
+        cardTop = rect.top + window.scrollY - cardHeight - 16;
+      } else {
+        cardTop = rect.bottom + window.scrollY + 16;
+      }
+      card.style.top = cardTop + 'px';
+      card.style.left = '50%';
+      card.style.transform = 'translateX(-50%)';
+
+      if (rect.top < 0 || rect.bottom > window.innerHeight) {
+        window.scrollTo({ top: rect.top + window.scrollY - 100, behavior: 'smooth' });
+      }
+    }
+  }
+
+  // Auto-iniciar tutorial al cargar (primera vez)
+  // En producción usaríamos localStorage para mostrarlo solo la primera vez.
+  // Para el mockup arranca siempre que se abra la página.
+  window.addEventListener('load', () => {
+    setTimeout(() => startTutorial(), 600);
+  });
+</script>
+
+</body>
+</html>
